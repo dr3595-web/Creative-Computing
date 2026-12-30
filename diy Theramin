@@ -1,0 +1,12 @@
+#include "Adafruit_VL53L0X.h"
+Adafruit_VL53L0X lox = Adafruit_VL53L0X();
+// Pin for buzzerconst int buzzerPin = 3;
+// Notes in Hzfloat melody[] = {  261.43, // C4  293.66, // D4  311.13, // D#4  329.63, // E4  523.25, // C5  329.63, // E4  523.25, // C5  329.63, // E4  523.25, // C5  523.25, // C5  587.33, // D5  622.25, // D#5  659.25, // E5  523.25, // C5  659.25, // E5  523.25, // C5  587.33, // D5  523.25  // C5};
+// Note durations in millisecondsint durations[] = {  300, 200, 200, 200, 400, 200, 400, 200, 800,  200, 200, 200, 200, 200, 400, 200, 200, 1000};
+void setup() {  Serial.begin(115200);
+  Serial.println("Adafruit VL53L0X test.");  if (!lox.begin()) {    Serial.println(F("Failed to boot VL53L0X"));    while (1);  }
+  Serial.println(F("VL53L0X API Continuous Ranging example\n\n"));  lox.startRangeContinuous();}
+void loop() {  if (lox.isRangeComplete()) {    uint16_t distance = lox.readRange();    Serial.print("Distance in mm: ");    Serial.println(distance);
+    // If very close (0–50 mm), play the melody    if (distance <= 50) {      int notesCount = sizeof(melody) / sizeof(melody[0]);      for (int i = 0; i < notesCount; i++) {        tone(buzzerPin, melody[i], durations[i]);        delay(durations[i] * 1.1); // slight pause      }      delay(1000); // pause before next reading    }     else {      // Otherwise, map distance → frequency and duration      int freq = map(distance, 50, 1200, 1000, 200);      freq = constrain(freq, 200, 2000);
+      int duration = map(distance, 50, 1200, 500, 50);      duration = constrain(duration, 50, 1000);
+      tone(buzzerPin, freq, duration);      delay(100);    }  }}
