@@ -1,0 +1,45 @@
+#include "Adafruit_VL53L0X.h"
+
+Adafruit_VL53L0X lox = Adafruit_VL53L0X();
+
+void setup() {
+  Serial.begin(115200);
+
+  // wait until serial port opens for native USB devices
+  // while (! Serial) {
+  //   delay(1);
+  // }
+
+  Serial.println("Adafruit VL53L0X test.");
+  if (!lox.begin()) {
+    Serial.println(F("Failed to boot VL53L0X"));
+    while(1);
+  }
+  // power
+  Serial.println(F("VL53L0X API Continuous Ranging example\n\n"));
+
+  // start continuous ranging
+  lox.startRangeContinuous();
+}
+
+void loop() {
+  if (lox.isRangeComplete()) {
+    uint16_t distance = lox.readRange();
+    Serial.print("Distance in mm: ");
+    Serial.println(distance);
+
+    //Map distance to freq 
+    int freq = map(distance, 50, 1200, 1000, 200);
+    freq = constrain(freq, 200, 2000);
+
+    //Map distance to duration 
+    int duration = map(distance, 50, 1200, 500, 50);
+    duration = constrain (duration, 50, 1000);
+
+    // play the tone for 1 second:
+    tone(3, freq, duration);
+    // do nothing else for the one second you're playing:
+    delay(100);
+
+  }
+}
